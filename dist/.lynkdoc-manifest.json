@@ -1,8 +1,9 @@
 {
- "version": "0.1.26120902",
+ "version": "0.1.26121601",
  "files": [
   "assets/app.js",
-  "assets/search-index.json",
+  "assets/search-index-en.json",
+  "assets/search-index-zh-cn.json",
   "assets/style.css",
   "guide/deploy.html",
   "guide/deploy.md",

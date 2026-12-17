@@ -651,6 +651,11 @@ body.outline-open .vp-outline-panel {
     border-top: 0;
     border-radius: 0 0 10px 10px;
   }
+
+  /* The outline is visible in the aside, so row two is not needed any more. */
+  .vp-local-nav {
+    display: none;
+  }
 }
 
 /* -- Drawers ------------------------------------------------------------- */
@@ -925,6 +930,12 @@ html[data-appearance="dark"] .vp-theme-option[data-appearance-set="dark"] {
  * ------------------------------------------------------------------------ */
 body.has-local-nav {
   --vp-header-height: calc(var(--vp-nav-height) + var(--vp-local-nav-height));
+}
+
+@media (min-width: 1280px) {
+  body.has-local-nav {
+    --vp-header-height: var(--vp-nav-height);
+  }
 }
 
 .vp-body {

@@ -28,6 +28,12 @@ def to_text(fragment):
     return _SPACE_RE.sub(" ", text).strip()
 
 
+def index_filename(code):
+    """File name of the search index for one locale (``zh-cn`` -> ...)."""
+    safe = re.sub(r"[^A-Za-z0-9_-]+", "-", code or "").strip("-") or "default"
+    return "search-index-%s.json" % safe
+
+
 def _page_url(site, page):
     href = output_href("", page.out_file, site.cfg["navSuffixHtml"])
     if href.startswith("./"):
@@ -60,24 +66,28 @@ def _sections(content, title):
 
 
 def write_index(site):
-    entries = []
-    for page in site.pages:
-        url = _page_url(site, page)
-        locale_title = page.title
-        for heading, text in _sections(page.content_html, locale_title):
-            entries.append(
-                {
-                    "t": locale_title,
-                    "h": heading if heading != locale_title else "",
-                    "u": url,
-                    "x": text[:1400],
-                }
-            )
-
-    target = os.path.join(site.out, "assets", "search-index.json")
-    os.makedirs(os.path.dirname(target), exist_ok=True)
-    with open(target, "w", encoding="utf-8", newline="\n") as handle:
-        json.dump(entries, handle, ensure_ascii=False, separators=(",", ":"))
-    if hasattr(site, "_emit"):
-        site._emit("assets/search-index.json")
-    return len(entries)
+    """Write one index per locale so a reader only searches their language."""
+    total = 0
+    for locale in site.locales:
+        entries = []
+        for page in site.pages:
+            if page.locale is not locale:
+                continue
+            url = _page_url(site, page)
+            for heading, text in _sections(page.content_html, page.title):
+                entries.append(
+                    {
+                        "t": page.title,
+                        "h": heading if heading != page.title else "",
+                        "u": url,
+                        "x": text[:1400],
+                    }
+                )
+        target = os.path.join(site.out, "assets", index_filename(locale.code))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump(entries, handle, ensure_ascii=False, separators=(",", ":"))
+        if hasattr(site, "_emit"):
+            site._emit("assets/" + index_filename(locale.code))
+        total += len(entries)
+    return total

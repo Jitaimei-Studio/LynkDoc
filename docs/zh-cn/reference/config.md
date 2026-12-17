@@ -78,6 +78,22 @@
 | `[...]` | 全站使用一个手动侧边栏 |
 | `{ "/guide/": [...] }` | 按路由前缀配置侧边栏 |
 
+自动生成时，`sidebarScope` 决定侧边栏的范围：
+
+| 取值 | 行为 |
+| --- | --- |
+| `"all"` | 列出当前语言的所有目录（默认） |
+| `"section"` | 只列出当前页面所在的一级目录，例如 `/guide/example` 只显示 `guide/` 下的文档 |
+
+只有 front matter、没有正文的目录 `index.md` 不会作为条目出现在侧边栏里，
+它只用于命名分组：
+
+```markdown
+---
+sidebarText: 指南
+---
+```
+
 手动条目的结构如下：
 
 ```json
@@ -157,5 +173,5 @@ sidebarText: API  # 侧边栏中显示的名称
 { "search": { "enabled": true, "placeholder": "搜索文档" } }
 ```
 
-索引在构建时生成（`assets/search-index.json`），按需加载，读者按下
+每种语言各自生成一份索引（`assets/search-index-<code>.json`），按需加载，读者按下
 <kbd>Ctrl</kbd> + <kbd>K</kbd> 之前不产生任何开销。

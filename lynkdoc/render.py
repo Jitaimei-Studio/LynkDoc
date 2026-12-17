@@ -992,13 +992,15 @@ def build_page(site, page):
 
 
 def _runtime_config(site, page):
+    from .search import index_filename
+
     cfg = page.locale.cfg
     ui = page.locale.ui
     data = {
         "base": page.base,
         "suffixHtml": bool(cfg["navSuffixHtml"]),
         "search": bool(cfg["search"]["enabled"]),
-        "indexUrl": page.base + "assets/search-index.json",
+        "indexUrl": page.base + "assets/" + index_filename(page.locale.code),
         "ui": {
             "searchEmpty": ui["searchEmpty"],
             "searchHint": ui["searchHint"],

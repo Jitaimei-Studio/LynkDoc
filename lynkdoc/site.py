@@ -148,6 +148,8 @@ class Page(object):
         self.content_html = ""
         self.toc = []
         self.raw_text = ""
+        self.body_empty = False
+        self.section_only = False
         self.is_index = posixpath.basename(rel_path) == "index.md"
         self.is_root_index = rel_path == "index.md"
 
@@ -345,8 +347,8 @@ class Site(object):
     @staticmethod
     def _locale_overrides(spec):
         allowed = ("title", "titleTemplate", "description", "nav", "sidebar",
-                   "footer", "theme", "outline", "docFooter", "editLink",
-                   "github", "search", "lastUpdated", "aside")
+                   "sidebarScope", "footer", "theme", "outline", "docFooter",
+                   "editLink", "github", "search", "lastUpdated", "aside")
         return {key: spec[key] for key in allowed if key in spec}
 
     def _scan_pages(self):
@@ -385,11 +387,15 @@ class Site(object):
         meta, body = split_frontmatter(text)
         page.frontmatter = meta or {}
         page.title = self._title_for(page, body)
+        page.body_empty = not body.strip()
         try:
             page.order = float(page.frontmatter.get("order", 999))
         except (TypeError, ValueError):
             page.order = 999
-        page.hidden = page.frontmatter.get("sidebar") is False
+        # A folder index that only carries front matter is a section label: it
+        # names the sidebar group but never shows up as an item in it.
+        page.section_only = bool(page.is_index and page.body_empty)
+        page.hidden = page.frontmatter.get("sidebar") is False or page.section_only
         page.draft = bool(page.frontmatter.get("draft"))
         page.layout = str(page.frontmatter.get("layout") or "").lower()
         page.description = str(page.frontmatter.get("description") or "")
@@ -491,7 +497,11 @@ class Site(object):
     def sidebar_for(self, page):
         config = page.locale.cfg.get("sidebar", "auto")
         if config in ("auto", None):
-            return self._auto_sidebar(page.locale)
+            section = None
+            if (page.locale.cfg.get("sidebarScope") or "all") == "section":
+                parent = posixpath.dirname(page.rel_path)
+                section = parent.split("/")[0] if parent else ""
+            return self._auto_sidebar(page.locale, section)
         if isinstance(config, list):
             return self._manual_sidebar(config, page.locale)
         if isinstance(config, dict):
@@ -504,36 +514,61 @@ class Site(object):
             return self._manual_sidebar(items, page.locale)
         return []
 
-    def _auto_sidebar(self, locale):
-        if locale.code in locale.sidebar_cache:
-            return locale.sidebar_cache[locale.code]
+    def _auto_sidebar(self, locale, section=None):
+        """Sidebar generated from the folder tree.
 
-        pages = [page for page in self.pages_of(locale) if not page.hidden]
+        ``section`` restricts the result to the top level folder of the current
+        page (``""`` means files sitting next to the locale root).
+        """
+        cache_key = locale.code if section is None else "%s|%s" % (locale.code, section)
+        if cache_key in locale.sidebar_cache:
+            return locale.sidebar_cache[cache_key]
+
         tree = {"files": [], "dirs": {}}
-        for page in pages:
+        for page in self.pages_of(locale):
             parts = page.rel_path.split("/")
             node = tree
             for part in parts[:-1]:
                 node = node["dirs"].setdefault(part, {"files": [], "dirs": {}})
             node["files"].append(page)
 
-        groups = []
-        root_files = [
-            page for page in tree["files"]
-            if not page.is_index and page.layout != "home"
-        ]
-        if root_files:
-            groups.append({"text": "", "items": self._file_items(root_files), "collapsed": False})
-        for name in sorted(tree["dirs"]):
-            group = self._dir_group(name, tree["dirs"][name])
-            if group["items"]:
-                groups.append(group)
+        def root_files_group():
+            root_files = [
+                page for page in tree["files"]
+                if not page.is_index and page.layout != "home" and not page.hidden
+            ]
+            if not root_files:
+                return None
+            return {"text": "", "items": self._file_items(root_files), "collapsed": False}
 
-        locale.sidebar_cache[locale.code] = groups
+        groups = []
+        if section is not None:
+            if section == "":
+                group = root_files_group()
+                groups = [group] if group else []
+            else:
+                node = tree["dirs"].get(section)
+                if node is not None:
+                    group = self._dir_group(section, node)
+                    if group["items"]:
+                        groups = [group]
+            if not groups:
+                # The section has no visible pages: fall back to the full tree.
+                section = None
+
+        if section is None:
+            group = root_files_group()
+            if group:
+                groups.append(group)
+            for name in sorted(tree["dirs"]):
+                group = self._dir_group(name, tree["dirs"][name])
+                if group["items"]:
+                    groups.append(group)
+
+        locale.sidebar_cache[cache_key] = groups
         return groups
 
     def _dir_group(self, name, node):
-        dir_rel = name
         items = self._file_items(node["files"])
         for sub in sorted(node["dirs"]):
             child = self._dir_group(name + "/" + sub, node["dirs"][sub])
@@ -541,9 +576,13 @@ class Site(object):
                 items.append(child)
         index = next((page for page in node["files"] if page.is_index), None)
         # The folder's index page names the group; without one the folder name
-        # is title-cased ("getting-started" -> "Getting Started").
-        if index is not None and index.title:
-            title = index.title
+        # is title-cased ("getting-started" -> "Getting Started"). A section
+        # only index (front matter, no body) prefers its sidebarText.
+        if index is not None:
+            if index.section_only:
+                title = index.sidebar_text or index.title
+            else:
+                title = index.title
         else:
             title = titleize(name.split("/")[-1])
         return {"text": title, "items": items, "link": ""}
@@ -552,8 +591,9 @@ class Site(object):
         def sort_key(page):
             return (page.order, page.route)
 
+        visible = [page for page in pages if not page.hidden]
         ordered = sorted(
-            [page for page in pages if not page.is_index or page.layout != "home"],
+            [page for page in visible if not page.is_index or page.layout != "home"],
             key=sort_key,
         )
         index_pages = [page for page in ordered if page.is_index]

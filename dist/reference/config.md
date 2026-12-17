@@ -78,6 +78,22 @@ without a `link` become dropdown menus.
 | `[...]` | A single manual sidebar for every page |
 | `{ "/guide/": [...] }` | One sidebar per route prefix |
 
+When the sidebar is generated automatically, `sidebarScope` controls its reach:
+
+| Value | Behaviour |
+| --- | --- |
+| `"all"` | List every folder of the locale (default) |
+| `"section"` | Only list the top level folder of the current page, e.g. `/guide/example` shows just the `guide/` pages |
+
+A folder `index.md` that only contains front matter (no body) is not listed as an
+item; it only names the sidebar group:
+
+```markdown
+---
+sidebarText: Guide
+---
+```
+
 A manual sidebar item looks like this:
 
 ```json
@@ -159,5 +175,5 @@ The default locale is served from the site root, every other locale from
 { "search": { "enabled": true, "placeholder": "Search docs" } }
 ```
 
-The index is generated at build time (`assets/search-index.json`) and loaded on
+One index per language is generated at build time (`assets/search-index-<code>.json`) and loaded on
 demand, so it costs nothing until a reader presses <kbd>Ctrl</kbd> + <kbd>K</kbd>.

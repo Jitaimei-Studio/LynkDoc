@@ -133,6 +133,9 @@ DEFAULTS = {
     # -- layout -------------------------------------------------------------
     "nav": [],
     "sidebar": "auto",
+    # Auto sidebar scope: "all" lists every folder, "section" only the folder
+    # the current page lives in.
+    "sidebarScope": "all",
     "aside": True,
     "outline": {"level": [2, 3], "label": ""},
     "docFooter": {"prev": True, "next": True},
@@ -276,6 +279,9 @@ def normalize(cfg):
     if sidebar is False:
         sidebar = []
     cfg["sidebar"] = sidebar
+
+    scope = str(cfg.get("sidebarScope") or "all").lower()
+    cfg["sidebarScope"] = scope if scope in ("all", "section") else "all"
 
     cfg["aside"] = _as_bool(cfg.get("aside"), True)
 

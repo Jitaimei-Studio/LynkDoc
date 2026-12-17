@@ -94,7 +94,8 @@ dist/
 ├── assets/
 │   ├── style.css
 │   ├── app.js
-│   └── search-index.json
+│   ├── search-index-en.json
+│   └── search-index-zh-cn.json
 ├── guide/
 │   ├── intro.html
 │   ├── intro.md             # 保留，用于"查看 Markdown"

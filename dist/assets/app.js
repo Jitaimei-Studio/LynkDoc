@@ -139,11 +139,16 @@ query.addListener(listener);
 /* Header offset (row one + row two)                                   */
 /* ------------------------------------------------------------------ */
 function headerOffset() {
+var height = 0;
 var header = qs('.vp-header');
-if (header && header.offsetHeight) {
-return header.offsetHeight + 8;
+var local = qs('.vp-local-nav');
+if (header) {
+height += header.offsetHeight;
 }
-return NAV_OFFSET;
+if (local) {
+height += local.offsetHeight;
+}
+return height ? height + 8 : NAV_OFFSET;
 }
 /* ------------------------------------------------------------------ */
 /* Dropdown menus                                                      */
@@ -434,13 +439,22 @@ var links = qsa('.vp-outline-link');
 if (!links.length) {
 return;
 }
-var targets = [];
+var ids = [];
+var seen = {};
 links.forEach(function (link) {
 var hash = attr(link, 'href') || '';
 if (hash.charAt(0) !== '#') {
 return;
 }
 var id = hash.slice(1);
+if (seen[id]) {
+return;
+}
+seen[id] = true;
+ids.push(id);
+});
+var targets = [];
+ids.forEach(function (id) {
 var element = null;
 try {
 element = doc.getElementById(decodeURIComponent(id));
@@ -448,14 +462,28 @@ element = doc.getElementById(decodeURIComponent(id));
 element = doc.getElementById(id);
 }
 if (element) {
-targets.push({ link: link, element: element });
+targets.push({ id: id, element: element });
 }
 });
 if (!targets.length) {
 return;
 }
-var current = null;
+var currentId = null;
 var scheduled = false;
+function setActive(id) {
+if (id === currentId) {
+return;
+}
+currentId = id;
+qsa('.vp-outline-link.is-active').forEach(function (link) {
+removeClass(link, 'is-active');
+});
+qsa('.vp-outline-link').forEach(function (link) {
+if (attr(link, 'href') === '#' + id) {
+addClass(link, 'is-active');
+}
+});
+}
 function update() {
 scheduled = false;
 var position = scrollTop() + headerOffset() + 16;
@@ -468,14 +496,10 @@ active = targets[index];
 break;
 }
 }
-if (!active || active === current) {
-return;
+if (window.innerHeight + scrollTop() >= document.documentElement.scrollHeight - 2) {
+active = targets[targets.length - 1];
 }
-if (current) {
-removeClass(current.link, 'is-active');
-}
-addClass(active.link, 'is-active');
-current = active;
+setActive(active.id);
 }
 function schedule() {
 if (scheduled) {

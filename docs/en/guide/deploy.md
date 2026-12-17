@@ -95,7 +95,8 @@ dist/
 ├── assets/
 │   ├── style.css
 │   ├── app.js
-│   └── search-index.json
+│   ├── search-index-en.json
+│   └── search-index-zh-cn.json
 ├── guide/
 │   ├── intro.html
 │   ├── intro.md             # kept so "View Markdown" works
