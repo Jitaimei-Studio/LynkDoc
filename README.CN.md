@@ -45,7 +45,7 @@ python main.py
 
 ## 许可证
 
-[MIT License](https://github.com/gongzihanyoyo/LynkAuth/blob/main/LICENSE)
+[MIT License](https://github.com/Jitaimei-Studio/LynkDoc/blob/main/LICENSE)
 
 ## 联系我们
 
