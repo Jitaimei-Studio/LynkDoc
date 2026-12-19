@@ -6,12 +6,12 @@
 
 轻量、高速的 Markdown 文档站构建器
 
-<a href="https://github.com/gongzihanyoyo/LynkDoc/blob/main/LICENSE"><img src="https://img.shields.io/github/license/gongzihanyoyo/LynkDoc" alt="MIT License" /></a>
-<a href="https://github.com/gongzihanyoyo/LynkDoc/releases"><img src="https://img.shields.io/github/release/gongzihanyoyo/LynkDoc" alt="Latest" /></a>
+<a href="https://github.com/Jitaimei-Studio/LynkDoc/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Jitaimei-Studio/LynkDoc" alt="MIT License" /></a>
+<a href="https://github.com/Jitaimei-Studio/LynkDoc/releases"><img src="https://img.shields.io/github/release/Jitaimei-Studio/LynkDoc" alt="Latest" /></a>
 
 by [**Jitaimei Studio**](https://www.jitaimei.top)
 
-[English](https://github.com/gongzihanyoyo/LynkDoc/blob/main/README.md) | **简体中文**
+[English](https://github.com/Jitaimei-Studio/LynkDoc/blob/main/README.md) | **简体中文**
 
 </div>
 
@@ -28,7 +28,7 @@ by [**Jitaimei Studio**](https://www.jitaimei.top)
 
 ```bash
 # 下载源代码
-git clone https://github.com/gongzihanyoyo/LynkDoc
+git clone https://github.com/Jitaimei-Studio/LynkDoc
 
 # 安装依赖
 pip install -r requirements.txt

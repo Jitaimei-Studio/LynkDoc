@@ -19,7 +19,7 @@ runtime dependency: the output is just files.
 ## Install
 
 ```bash
-git clone https://github.com/gongzihanyoyo/LynkDoc.git
+git clone https://github.com/Jitaimei-Studio/LynkDoc.git
 cd LynkDoc
 pip install -r requirements.txt
 ```
@@ -37,7 +37,7 @@ The command prints a banner, scans `docs/`, copies every source file into
 ----------
 LynkDoc version 0.1.26120801
 Copyright (c) 2026 Jitaimei Studio
-https://github.com/gongzihanyoyo/LynkDoc
+https://github.com/Jitaimei-Studio/LynkDoc
 ----------
   source     /Users/you/LynkDoc/docs
   output     /Users/you/LynkDoc/dist

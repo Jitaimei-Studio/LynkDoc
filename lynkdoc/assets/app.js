@@ -175,6 +175,29 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Visible viewport height                                             */
+  /* Mobile browser toolbars make 100vh taller than what the reader sees; */
+  /* the real height is published as --vp-vh for the outline popup.      */
+  /* ------------------------------------------------------------------ */
+  function updateViewportHeight() {
+    var height = window.innerHeight || doc.documentElement.clientHeight;
+    if (height && html.style && html.style.setProperty) {
+      html.style.setProperty('--vp-vh', height + 'px');
+    }
+  }
+
+  function initViewportHeight() {
+    updateViewportHeight();
+    on(window, 'resize', updateViewportHeight);
+    on(window, 'orientationchange', function () {
+      setTimeout(updateViewportHeight, 150);
+    });
+    if (window.visualViewport && window.visualViewport.addEventListener) {
+      window.visualViewport.addEventListener('resize', updateViewportHeight);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Dropdown menus                                                      */
   /* ------------------------------------------------------------------ */
   function closeDropdowns(except) {
@@ -354,6 +377,10 @@
     }
 
     function setOpen(open) {
+      if (open) {
+        // Re-measure: the mobile browser toolbar may have moved since load.
+        updateViewportHeight();
+      }
       toggleClass(doc.body, 'outline-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       panel.setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -934,6 +961,7 @@
 
   /* ------------------------------------------------------------------ */
   ready(function () {
+    initViewportHeight();
     initAppearance();
     initDropdowns();
     initDrawers();

@@ -6,12 +6,12 @@
 
 A lightweight, high-speed Markdown documentation site builder.
 
-<a href="https://github.com/gongzihanyoyo/LynkDoc/blob/main/LICENSE"><img src="https://img.shields.io/github/license/gongzihanyoyo/LynkDoc" alt="MIT License" /></a>
-<a href="https://github.com/gongzihanyoyo/LynkDoc/releases"><img src="https://img.shields.io/github/release/gongzihanyoyo/LynkDoc" alt="Latest" /></a>
+<a href="https://github.com/Jitaimei-Studio/LynkDoc/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Jitaimei-Studio/LynkDoc" alt="MIT License" /></a>
+<a href="https://github.com/Jitaimei-Studio/LynkDoc/releases"><img src="https://img.shields.io/github/release/Jitaimei-Studio/LynkDoc" alt="Latest" /></a>
 
 by [**Jitaimei Studio**](https://www.jitaimei.top)
 
-**English** | [简体中文](https://github.com/gongzihanyoyo/LynkDoc/blob/main/README.CN.md)
+**English** | [简体中文](https://github.com/Jitaimei-Studio/LynkDoc/blob/main/README.CN.md)
 
 </div>
 
@@ -28,7 +28,7 @@ by [**Jitaimei Studio**](https://www.jitaimei.top)
 
 ```bash
 # Clone the source code
-git clone https://github.com/gongzihanyoyo/LynkDoc
+git clone https://github.com/Jitaimei-Studio/LynkDoc
 
 # Install dependencies
 pip install -r requirements.txt
@@ -45,7 +45,7 @@ python main.py
 
 ## License
 
-[MIT License](https://github.com/gongzihanyoyo/LynkDoc/blob/main/LICENSE)
+[MIT License](https://github.com/Jitaimei-Studio/LynkDoc/blob/main/LICENSE)
 
 ## Contact Us
 

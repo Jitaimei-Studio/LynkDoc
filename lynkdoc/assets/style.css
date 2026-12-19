@@ -606,8 +606,15 @@ body.outline-open .vp-local-outline {
   top: 100%;
   left: 0;
   right: 0;
+  /* Height is capped to the visible viewport so long outlines scroll here.
+     The three declarations degrade gracefully: plain 100vh, then the CSS
+     variable, then the JS measured --vp-vh (mobile browser toolbars). */
+  max-height: calc(100vh - 112px);
   max-height: calc(100vh - var(--vp-header-height));
+  max-height: calc(var(--vp-vh, 100vh) - var(--vp-header-height));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   padding: 12px 24px 20px;
   background: var(--vp-c-bg);
   border-bottom: 1px solid var(--vp-c-divider);
@@ -1141,7 +1148,9 @@ button.vp-sidebar-group-title:hover {
     flex: 0 0 256px;
     width: 256px;
     max-height: calc(100vh - var(--vp-header-height));
+    max-height: calc(var(--vp-vh, 100vh) - var(--vp-header-height));
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 32px 24px 32px 8px;
   }
 }
@@ -1280,6 +1289,31 @@ button.vp-sidebar-group-title:hover {
   margin: 6px 0 0;
 }
 
+/* GFM task lists: - [ ] todo / - [x] done */
+.vp-doc .vp-task-list {
+  padding-left: 0.2em;
+  list-style: none;
+}
+
+.vp-doc .vp-task-item {
+  list-style: none;
+}
+
+.vp-doc .vp-task-checkbox {
+  width: 1em;
+  height: 1em;
+  margin: 0 0.55em 0 0;
+  vertical-align: -0.1em;
+  accent-color: var(--vp-c-brand-1);
+  cursor: default;
+  -webkit-appearance: checkbox;
+  appearance: checkbox;
+}
+
+.vp-doc .vp-task-item > .vp-task-list {
+  margin-top: 6px;
+}
+
 .vp-doc hr {
   height: 1px;
   margin: 40px 0;
@@ -1316,9 +1350,18 @@ button.vp-sidebar-group-title:hover {
 }
 
 .vp-doc img {
+  border-radius: 8px;
+  vertical-align: middle;
+}
+
+/* Opt-in centering: ![alt](pic.png){.center} or a ::: center container. */
+.vp-doc img.center {
   display: block;
   margin: 16px auto;
-  border-radius: 8px;
+}
+
+.vp-doc .center-block {
+  text-align: center;
 }
 
 .vp-doc figure {

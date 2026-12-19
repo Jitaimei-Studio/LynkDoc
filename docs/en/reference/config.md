@@ -60,7 +60,7 @@ tags, analytics and extra stylesheets.
   "nav": [
     { "text": "Guide", "link": "/guide/intro", "activeMatch": "^/guide/" },
     { "text": "Links", "items": [
-      { "text": "GitHub", "link": "https://github.com/gongzihanyoyo/LynkDoc" }
+      { "text": "GitHub", "link": "https://github.com/Jitaimei-Studio/LynkDoc" }
     ] }
   ]
 }
@@ -135,7 +135,7 @@ sidebarText: API  # label used in the sidebar
 {
   "github": {
     "enabled": true,
-    "repo": "gongzihanyoyo/LynkDoc",
+    "repo": "Jitaimei-Studio/LynkDoc",
     "branch": "main",
     "navButton": true
   }

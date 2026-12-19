@@ -60,7 +60,7 @@
   "nav": [
     { "text": "指南", "link": "/guide/intro", "activeMatch": "^/guide/" },
     { "text": "链接", "items": [
-      { "text": "GitHub", "link": "https://github.com/gongzihanyoyo/LynkDoc" }
+      { "text": "GitHub", "link": "https://github.com/Jitaimei-Studio/LynkDoc" }
     ] }
   ]
 }
@@ -135,7 +135,7 @@ sidebarText: API  # 侧边栏中显示的名称
 {
   "github": {
     "enabled": true,
-    "repo": "gongzihanyoyo/LynkDoc",
+    "repo": "Jitaimei-Studio/LynkDoc",
     "branch": "main",
     "navButton": true
   }

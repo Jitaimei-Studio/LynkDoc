@@ -18,7 +18,7 @@ LynkDoc 读取源目录，把每个 Markdown 文件渲染为 HTML，并输出一
 ## 安装
 
 ```bash
-git clone https://github.com/gongzihanyoyo/LynkDoc.git
+git clone https://github.com/Jitaimei-Studio/LynkDoc.git
 cd LynkDoc
 pip install -r requirements.txt
 ```
@@ -36,7 +36,7 @@ HTML 渲染到对应位置。
 ----------
 LynkDoc version 0.1.26120801
 Copyright (c) 2026 Jitaimei Studio
-https://github.com/gongzihanyoyo/LynkDoc
+https://github.com/Jitaimei-Studio/LynkDoc
 ----------
   source     /Users/you/LynkDoc/docs
   output     /Users/you/LynkDoc/dist

@@ -332,6 +332,8 @@ _CONTAINER_TYPES = {
     "danger": "danger",
     "details": "details",
     "raw": "raw",
+    # A plain wrapper that centres its content (images, text, ...).
+    "center": "center",
 }
 
 _CONTAINER_ICONS = {
@@ -386,6 +388,13 @@ class ContainerProcessor(BlockProcessor):
             summary.text = title or "Details"
             wrapper = etree.SubElement(details, "div")
             wrapper.set("class", "details-content")
+            self.parser.parseBlocks(wrapper, content_blocks)
+            return
+
+        if kind == "center":
+            # No background or border, just centred content.
+            wrapper = etree.SubElement(parent, "div")
+            wrapper.set("class", "center-block")
             self.parser.parseBlocks(wrapper, content_blocks)
             return
 
@@ -585,6 +594,68 @@ class DocTreeprocessor(Treeprocessor):
             element.set("alt", element.get("aria-label"))
 
 
+class TaskListTreeprocessor(Treeprocessor):
+    """Turn ``- [ ] text`` / ``- [x] text`` into checkbox lists (GFM)."""
+
+    _MARKER_RE = re.compile(r"^\[([ xX])\]\s+")
+
+    def run(self, root):
+        for parent in root.iter():
+            if parent.tag not in ("ul", "ol"):
+                continue
+            total = 0
+            converted = 0
+            for item in list(parent):
+                if item.tag != "li":
+                    continue
+                total += 1
+                if self._convert_item(item):
+                    converted += 1
+            # Only a list made entirely of tasks loses its bullets; a mixed
+            # list keeps the normal markers for the plain items.
+            if converted and converted == total:
+                self._add_class(parent, "vp-task-list")
+        return root
+
+    def _convert_item(self, item):
+        # A tight list keeps the text on <li>, a loose one wraps it in <p>.
+        target = None
+        if item.text and self._MARKER_RE.match(item.text.lstrip()):
+            target = item
+        else:
+            for child in item:
+                if (child.tag == "p" and child.text
+                        and self._MARKER_RE.match(child.text.lstrip())):
+                    target = child
+                    break
+        if target is None:
+            return False
+
+        text = target.text.lstrip()
+        match = self._MARKER_RE.match(text)
+        checked = match.group(1).lower() == "x"
+
+        box = etree.Element("input")
+        box.set("type", "checkbox")
+        box.set("class", "vp-task-checkbox")
+        box.set("disabled", "disabled")
+        if checked:
+            box.set("checked", "checked")
+        box.tail = text[match.end():]
+
+        target.text = None
+        target.insert(0, box)
+        self._add_class(item, "vp-task-item")
+        return True
+
+    @staticmethod
+    def _add_class(element, name):
+        classes = (element.get("class") or "").split()
+        if name not in classes:
+            classes.append(name)
+        element.set("class", " ".join(classes).strip())
+
+
 # ---------------------------------------------------------------------------
 # Extension bundle
 # ---------------------------------------------------------------------------
@@ -609,6 +680,7 @@ class LynkDocExtension(Extension):
             ContainerProcessor(md.parser), "lynk-container", 75
         )
         md.treeprocessors.register(DocTreeprocessor(md, config), "lynk-doc", 0)
+        md.treeprocessors.register(TaskListTreeprocessor(md), "lynk-task-list", 5)
 
 
 class MarkdownRenderer(object):

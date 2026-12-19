@@ -35,9 +35,20 @@ Internal links are rewritten to relative URLs, so they work from any directory:
 
 ## Images
 
-Images are copied with the rest of the sources and referenced relatively:
+Images flow inline with the surrounding text and are copied together with the
+rest of the sources:
 
-![A generated illustration](./pic1.png)
+A small illustration follows this sentence ![A generated illustration](./pic1.png) and the line keeps going after it.
+
+To centre an image on its own line, append `{.center}`:
+
+![Centred illustration](./pic1.png){.center}
+
+Anything can be centred with the `::: center` container:
+
+::: center
+![Centred through a container](./pic1.png)
+:::
 
 ## Code blocks
 
@@ -157,6 +168,13 @@ console.log('inside a details block');
 
 - Unordered lists
 - Mix freely
+
+Task lists use GFM checkboxes; ticked items are read-only by design:
+
+- [x] One command build
+- [x] Relative URLs everywhere
+- [ ] Native task lists
+- [ ] Anything else on your roadmap
 
 ## Badges
 

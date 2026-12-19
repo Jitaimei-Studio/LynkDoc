@@ -35,7 +35,7 @@
     { "text": "Guide", "link": "/guide/intro", "activeMatch": "^/guide/" },
     { "text": "Reference", "link": "/reference/config", "activeMatch": "^/reference/" },
     { "text": "Links", "items": [
-      { "text": "GitHub", "link": "https://github.com/gongzihanyoyo/LynkDoc" },
+      { "text": "GitHub", "link": "https://github.com/Jitaimei-Studio/LynkDoc" },
       { "text": "VitePress", "link": "https://vitepress.dev" }
     ] }
   ],
@@ -59,7 +59,7 @@
 
   "github": {
     "enabled": true,
-    "repo": "gongzihanyoyo/LynkDoc",
+    "repo": "Jitaimei-Studio/LynkDoc",
     "branch": "main",
     "navButton": true
   },
@@ -76,7 +76,7 @@
           { "text": "Guide", "link": "/guide/intro", "activeMatch": "^/guide/" },
           { "text": "Reference", "link": "/reference/config", "activeMatch": "^/reference/" },
           { "text": "Links", "items": [
-            { "text": "GitHub", "link": "https://github.com/gongzihanyoyo/LynkDoc" },
+            { "text": "GitHub", "link": "https://github.com/Jitaimei-Studio/LynkDoc" },
             { "text": "VitePress", "link": "https://vitepress.dev" }
           ] }
         ],
@@ -94,7 +94,7 @@
           { "text": "指南", "link": "/guide/intro", "activeMatch": "^/guide/" },
           { "text": "参考", "link": "/reference/config", "activeMatch": "^/reference/" },
           { "text": "链接", "items": [
-            { "text": "GitHub", "link": "https://github.com/gongzihanyoyo/LynkDoc" },
+            { "text": "GitHub", "link": "https://github.com/Jitaimei-Studio/LynkDoc" },
             { "text": "VitePress", "link": "https://vitepress.dev" }
           ] }
         ],

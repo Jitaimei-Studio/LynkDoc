@@ -14,7 +14,7 @@ hero:
       link: /guide/intro
     - theme: alt
       text: 在 GitHub 查看
-      link: https://github.com/gongzihanyoyo/LynkDoc
+      link: https://github.com/Jitaimei-Studio/LynkDoc
 
 features:
   - icon: ⚡
