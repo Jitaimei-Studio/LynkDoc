@@ -23,6 +23,7 @@ by [**Jitaimei Studio**](https://www.jitaimei.top)
 - [x] VitePress 的 Markdown 语法兼容，学习成本低。
 - [x] 支持多语言和搜索。
 - [x] 前端js使用ES5语法，老旧设备友好。
+- [x] 支持 KaTeX 和 Mermaid 渲染。
 
 ## 快速开始
 
