@@ -23,6 +23,7 @@ by [**Jitaimei Studio**](https://www.jitaimei.top)
 - [x] VitePress-compatible Markdown syntax, low learning curve.
 - [x] i18n, search are available.
 - [x] The front-end JS uses ES5 syntax, compatible with older devices.
+- [x] Supports rendering with KaTeX and Mermaid.
 
 ## Quick Start
 
