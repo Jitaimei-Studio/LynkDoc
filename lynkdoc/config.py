@@ -41,6 +41,7 @@ DEFAULT_UI = {
         "noOutline": "",
         "returnToTop": "Return to top",
         "externalLink": "Opens in a new window",
+        "mermaidError": "Diagram could not be rendered",
     },
     "zh-cn": {
         "search": "搜索",
@@ -68,6 +69,7 @@ DEFAULT_UI = {
         "noOutline": "",
         "returnToTop": "回到顶部",
         "externalLink": "在新窗口打开",
+        "mermaidError": "图表渲染失败",
     },
     "zh-tw": {
         "search": "搜尋",
@@ -95,6 +97,7 @@ DEFAULT_UI = {
         "noOutline": "",
         "returnToTop": "回到頂端",
         "externalLink": "在新視窗開啟",
+        "mermaidError": "圖表渲染失敗",
     },
 }
 

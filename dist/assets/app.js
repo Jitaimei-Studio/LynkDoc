@@ -108,6 +108,7 @@ mode = 'auto';
 }
 html.setAttribute('data-appearance', mode);
 paint(mode);
+renderMermaid(true);
 try {
 localStorage.setItem(APPEARANCE_KEY, mode);
 } catch (error) {
@@ -126,6 +127,7 @@ var query = window.matchMedia('(prefers-color-scheme: dark)');
 var listener = function () {
 if (currentAppearance() === 'auto') {
 paint('auto');
+renderMermaid(true);
 }
 };
 if (query.addEventListener) {
@@ -133,6 +135,126 @@ query.addEventListener('change', listener);
 } else if (query.addListener) {
 query.addListener(listener);
 }
+}
+}
+/* ------------------------------------------------------------------ */
+/* Math: the KaTeX runtime is bundled locally                          */
+/* ------------------------------------------------------------------ */
+function initMath() {
+var nodes = qsa('.vp-math');
+var katex = window.katex;
+if (!nodes.length || !katex || typeof katex.render !== 'function') {
+return;
+}
+nodes.forEach(function (node) {
+var tex = attr(node, 'data-tex');
+if (!tex) {
+return;
+}
+var display = hasClass(node, 'vp-math-display');
+try {
+katex.render(tex, node, {
+displayMode: display,
+throwOnError: false,
+strict: 'ignore',
+trust: false
+});
+addClass(node, 'is-rendered');
+} catch (error) {
+addClass(node, 'is-error');
+}
+});
+}
+/* ------------------------------------------------------------------ */
+/* Mermaid diagrams: bundled runtime, redrawn when the theme changes   */
+/* ------------------------------------------------------------------ */
+var mermaidCounter = 0;
+function mermaidTheme() {
+return hasClass(html, 'dark') ? 'dark' : 'default';
+}
+function mermaidErrorText() {
+var ui = (CFG && CFG.ui) || {};
+return ui.mermaidError || 'Diagram could not be rendered';
+}
+function showMermaidError(node, error) {
+var message = mermaidErrorText();
+if (error && error.message) {
+message = message + ': ' + error.message;
+}
+var existing = qs('.vp-mermaid-error', node);
+if (existing && existing.parentNode) {
+existing.parentNode.removeChild(existing);
+}
+var box = doc.createElement('div');
+box.className = 'vp-mermaid-error';
+box.appendChild(doc.createTextNode(message));
+node.appendChild(box);
+addClass(node, 'is-error');
+}
+function renderMermaid(force) {
+var nodes = qsa('.vp-mermaid');
+var mermaid = window.mermaid;
+if (!nodes.length || !mermaid || typeof mermaid.render !== 'function') {
+return;
+}
+var theme = mermaidTheme();
+try {
+mermaid.initialize({
+startOnLoad: false,
+theme: theme,
+securityLevel: 'strict',
+suppressErrorRendering: true
+});
+} catch (error) {
+/* older Mermaid builds may not know every option */
+}
+nodes.forEach(function (node) {
+var source = attr(node, 'data-mermaid-src');
+if (!source) {
+return;
+}
+if (!force && hasClass(node, 'is-rendered') &&
+attr(node, 'data-mermaid-theme') === theme) {
+return;
+}
+node.setAttribute('data-mermaid-theme', theme);
+mermaidCounter += 1;
+var result;
+try {
+result = mermaid.render('lynk-mermaid-' + mermaidCounter, source);
+} catch (error) {
+showMermaidError(node, error);
+return;
+}
+function done(svg) {
+if (mermaidTheme() !== theme) {
+return;
+}
+var oldError = qs('.vp-mermaid-error', node);
+if (oldError && oldError.parentNode) {
+oldError.parentNode.removeChild(oldError);
+}
+removeClass(node, 'is-error');
+node.innerHTML = svg;
+addClass(node, 'is-rendered');
+}
+function fail(error) {
+showMermaidError(node, error);
+}
+if (result && typeof result.then === 'function') {
+result.then(function (output) {
+done(output && output.svg ? output.svg : String(output));
+})['catch'](fail);
+} else if (result && result.svg) {
+done(result.svg);
+} else if (typeof result === 'string') {
+done(result);
+}
+});
+}
+function initMermaid() {
+if (qsa('.vp-mermaid').length) {
+renderMermaid(true);
 }
 }
 /* ------------------------------------------------------------------ */
@@ -862,6 +984,8 @@ close();
 ready(function () {
 initViewportHeight();
 initAppearance();
+initMath();
+initMermaid();
 initDropdowns();
 initDrawers();
 initOutlinePanel();

@@ -8,6 +8,10 @@ This module reproduces the Markdown features documented by VitePress:
   line numbers, diff/focus markers and ``::: code-group`` tabs
 * smart internal link rewriting so every URL in the output is relative
 * ``<Badge>``, emoji short codes, GFM tables, footnotes, definition lists
+* GFM task lists and ``~~strikethrough~~``
+* ``$math$`` / ``$$display math$$`` (rendered in the browser by the bundled
+  KaTeX runtime) and mermaid diagram code fences (rendered by the bundled
+  Mermaid runtime), so nothing depends on a CDN
 """
 
 import re
@@ -17,6 +21,7 @@ from markdown import Markdown
 from markdown.blockprocessors import BlockProcessor
 from markdown.extensions import Extension
 from markdown.extensions.toc import TocExtension
+from markdown.inlinepatterns import InlineProcessor
 from markdown.preprocessors import Preprocessor
 from markdown.treeprocessors import Treeprocessor
 
@@ -111,9 +116,26 @@ def _strip_markers(code):
     return "\n".join(lines), flags
 
 
+def render_mermaid_block(code):
+    """Build a Mermaid container drawn in the browser by the bundled script.
+
+    The diagram source is kept in ``data-mermaid-src`` (so it can be redrawn
+    when the colour scheme changes) and inside a ``<pre>`` element as a
+    no-JavaScript fallback.
+    """
+    source = code.strip("\n")
+    return (
+        '<div class="vp-mermaid" data-mermaid-src="%s">'
+        '<pre class="vp-mermaid-source"><code>%s</code></pre></div>'
+        % (_attr(source), _escape(source))
+    )
+
+
 def render_code_block(code, lang, label="", ranges=None, flags=None, options=None):
     """Build the HTML for a single fenced code block."""
     options = options or {}
+    if lang and lang.lower() == "mermaid":
+        return render_mermaid_block(code)
     ui = options.get("ui", {})
     code, markers = _strip_markers(code)
     lines = highlight.highlight_lines(code, lang)
@@ -319,6 +341,77 @@ class CodeGroupPreprocessor(Preprocessor):
             '<div class="vp-code-panels">%s</div></div>'
             % ("".join(tabs), "".join(panels))
         )
+
+
+# ---------------------------------------------------------------------------
+# Math (rendered in the browser by the bundled KaTeX runtime)
+# ---------------------------------------------------------------------------
+
+class MathBlockProcessor(BlockProcessor):
+    """Turn ``$$ ... $$`` blocks into display math containers."""
+
+    def test(self, parent, block):
+        return self._extract(block) is not None
+
+    def run(self, parent, blocks):
+        tex = self._extract(blocks.pop(0))
+        parent.append(_math_element(tex, True))
+        return True
+
+    @staticmethod
+    def _extract(block):
+        lines = block.strip("\n").split("\n")
+        if not lines or not lines[0].startswith("$$"):
+            # Four spaces (or a tab) make it an indented code block instead.
+            return None
+        first = lines[0].strip()
+        # Single line block: $$ ... $$
+        if len(first) > 4 and first.endswith("$$"):
+            if any(line.strip() for line in lines[1:]):
+                return None
+            return first[2:-2].strip() or None
+        # The opening $$ may carry the first line of the formula already.
+        collected = [first[2:]] if first[2:].strip() else []
+        closing = None
+        for index, line in enumerate(lines[1:], start=1):
+            stripped = line.strip()
+            if stripped.endswith("$$"):
+                before = stripped[:-2]
+                if before.strip():
+                    collected.append(before)
+                closing = index
+                break
+            collected.append(line)
+        if closing is None:
+            return None
+        if any(line.strip() for line in lines[closing + 1:]):
+            return None
+        tex = "\n".join(collected).strip()
+        return tex or None
+
+
+class MathInlineProcessor(InlineProcessor):
+    """Match ``$...$`` (or ``$$...$$``) inside a paragraph."""
+
+    def __init__(self, pattern, display=False):
+        InlineProcessor.__init__(self, pattern)
+        self.display = display
+
+    def handleMatch(self, match, data):
+        tex = (match.group(1) or "").strip()
+        if not tex:
+            return None, None, None
+        element = _math_element(tex, self.display, tag="span")
+        return element, match.start(0), match.end(0)
+
+
+def _math_element(tex, display, tag=None):
+    element = etree.Element(tag or ("div" if display else "span"))
+    element.set("class", "vp-math " + ("vp-math-display" if display else "vp-math-inline"))
+    element.set("data-tex", tex)
+    # The raw TeX stays as visible fallback until KaTeX renders it.
+    element.text = tex
+    return element
 
 
 # ---------------------------------------------------------------------------
@@ -572,6 +665,8 @@ class DocTreeprocessor(Treeprocessor):
         for element in root.iter():
             if element.tag in self.SKIP_EMOJI_TAGS:
                 continue
+            if "vp-math" in (element.get("class") or "").split():
+                continue
             element.text = replace(element.text)
             element.tail = replace(element.tail)
 
@@ -676,8 +771,29 @@ class LynkDocExtension(Extension):
         md.preprocessors.register(TocPreprocessor(md), "lynk-toc", 25)
         md.preprocessors.register(BadgePreprocessor(md), "lynk-badge", 24)
         md.preprocessors.register(ListIndentPreprocessor(md), "lynk-list-indent", 19)
+        # ``~~text~~`` -> <del>: the built-in delimiter engine handles nesting
+        # (bold inside strikethrough, etc.) while leaving single ``~`` alone.
+        if md.delimiters is not None:
+            md.delimiters.add("~", "del", double=True)
         md.parser.blockprocessors.register(
             ContainerProcessor(md.parser), "lynk-container", 75
+        )
+        md.parser.blockprocessors.register(
+            MathBlockProcessor(md.parser), "lynk-math-block", 85
+        )
+        # Math runs after code spans (190) but before backslash escaping (180),
+        # so TeX such as ``\_`` or ``\{`` reaches KaTeX untouched.
+        md.inlinePatterns.register(
+            MathInlineProcessor(r"(?<!\\)\$\$(?!\$)([\s\S]+?)(?<!\\)\$\$", display=True),
+            "lynk-math-display",
+            186,
+        )
+        md.inlinePatterns.register(
+            MathInlineProcessor(
+                r"(?<!\\)\$(?!\$)(?!\s)((?:\\.|[^\\$])+?)(?<!\s)(?<!\\)\$(?!\$)(?!\d)"
+            ),
+            "lynk-math-inline",
+            185,
         )
         md.treeprocessors.register(DocTreeprocessor(md, config), "lynk-doc", 0)
         md.treeprocessors.register(TaskListTreeprocessor(md), "lynk-task-list", 5)

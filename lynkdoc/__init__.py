@@ -13,7 +13,7 @@ package holds the implementation split into small, focused modules:
 
 import pathlib
 
-__version__ = "0.1.26121901"
+__version__ = "0.1.26122101"
 __author__ = "Jitaimei Studio"
 __url__ = "https://github.com/Jitaimei-Studio/LynkDoc"
 __license__ = "MIT"

@@ -8,6 +8,7 @@ import json
 import os
 import posixpath
 import re
+import shutil
 
 from . import ASSETS_DIR, __version__
 from .site import LinkResolver, encode_url, output_href
@@ -136,6 +137,11 @@ def build_head(site, page):
     for snippet in cfg["head"].get("custom") or []:
         parts.append(snippet)
 
+    # KaTeX stylesheet loads first so style.css can fine-tune the output.
+    if getattr(page, "has_math", False):
+        parts.append(
+            '<link rel="stylesheet" href="%sassets/katex/katex.min.css">' % esc(page.base)
+        )
     parts.append('<link rel="stylesheet" href="%sassets/style.css">' % esc(page.base))
     parts.append("<script>%s</script>" % _theme_bootstrap(cfg))
     return "\n".join(parts)
@@ -986,6 +992,15 @@ def build_page(site, page):
 
     parts.append(build_search(site, page))
     parts.append(_runtime_config(site, page))
+    # Optional runtimes are bundled and only requested by pages that need them.
+    if getattr(page, "has_mermaid", False):
+        parts.append(
+            '<script src="%sassets/mermaid/mermaid.min.js" defer></script>' % esc(page.base)
+        )
+    if getattr(page, "has_math", False):
+        parts.append(
+            '<script src="%sassets/katex/katex.min.js" defer></script>' % esc(page.base)
+        )
     parts.append('<script src="%sassets/app.js" defer></script>' % esc(page.base))
     parts.append("</body></html>")
     return "\n".join(parts)
@@ -1005,6 +1020,7 @@ def _runtime_config(site, page):
             "searchEmpty": ui["searchEmpty"],
             "searchHint": ui["searchHint"],
             "search": ui["search"],
+            "mermaidError": ui.get("mermaidError") or "",
         },
     }
     return "<script>window.LYNK=%s;</script>" % _json(data)
@@ -1107,4 +1123,27 @@ def write_assets(site):
     for name in ("style.css", "app.js"):
         if hasattr(site, "_emit"):
             site._emit("assets/" + name)
+
+    pages = getattr(site, "pages", []) or []
+    if any(getattr(page, "has_math", False) for page in pages):
+        _copy_vendor(site, "katex", "assets/katex")
+    if any(getattr(page, "has_mermaid", False) for page in pages):
+        _copy_vendor(site, "mermaid", "assets/mermaid")
+
+
+def _copy_vendor(site, name, target_rel):
+    """Copy a bundled runtime (KaTeX, Mermaid) that at least one page uses."""
+    source_root = os.path.join(ASSETS_DIR, "vendor", name)
+    if not os.path.isdir(source_root):
+        return
+    for dirpath, dirnames, filenames in os.walk(source_root):
+        rel = os.path.relpath(dirpath, source_root)
+        rel_posix = "" if rel == "." else rel.replace(os.sep, "/")
+        out_rel = target_rel + ("/" + rel_posix if rel_posix else "")
+        target_dir = os.path.join(site.out, *out_rel.split("/"))
+        os.makedirs(target_dir, exist_ok=True)
+        for filename in sorted(filenames):
+            shutil.copy2(os.path.join(dirpath, filename), os.path.join(target_dir, filename))
+            if hasattr(site, "_emit"):
+                site._emit(out_rel + "/" + filename)
     return target_dir

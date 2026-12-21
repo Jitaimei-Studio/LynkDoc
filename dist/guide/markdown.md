@@ -176,6 +176,43 @@ Task lists use GFM checkboxes; ticked items are read-only by design:
 - [ ] Native task lists
 - [ ] Anything else on your roadmap
 
+## Strikethrough
+
+Wrap text in double tildes to cross it out; inline Markdown still works inside:
+
+~~This sentence is no longer true.~~
+
+~~**Bold** text can be struck out too.~~ A single ~tilde~ is left alone.
+
+## Math
+
+Formulas are typeset with KaTeX. The runtime, stylesheet and fonts are bundled
+with the site, so math works offline and from any sub-directory.
+
+Inline math uses single dollars: $E = mc^2$ and $\frac{a + b}{2}$.
+
+Display math uses double dollars as a block:
+
+$$
+\int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}
+$$
+
+`$$ ... $$` also works inside a paragraph: $$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$
+
+## Mermaid diagrams
+
+A fenced block tagged `mermaid` is drawn in the browser by the bundled Mermaid
+runtime, with no network access required:
+
+```mermaid
+graph LR
+  A[Markdown] --> B[LynkDoc]
+  B --> C[Static HTML]
+```
+
+KaTeX and Mermaid are only loaded by pages that actually contain math or a
+diagram, so other pages stay small.
+
 ## Badges
 
 Inline badges are handy for version notes:

@@ -147,6 +147,10 @@ class Page(object):
         self.description = ""
         self.content_html = ""
         self.toc = []
+        # Set after rendering: decides whether the page loads the bundled
+        # KaTeX / Mermaid runtimes.
+        self.has_math = False
+        self.has_mermaid = False
         self.raw_text = ""
         self.body_empty = False
         self.section_only = False
@@ -710,11 +714,13 @@ class Site(object):
         for dirpath, dirnames, filenames in os.walk(self.out, topdown=False):
             if dirpath == self.out:
                 continue
-            if not dirnames and not filenames:
-                try:
+            # ``dirnames`` is collected before the children are removed, so
+            # look at the real contents instead of trusting that list.
+            try:
+                if not os.listdir(dirpath):
                     os.rmdir(dirpath)
-                except OSError:
-                    pass
+            except OSError:
+                pass
         manifest = os.path.join(self.out, MANIFEST_NAME)
         try:
             with open(manifest, "w", encoding="utf-8", newline="\n") as handle:
@@ -790,6 +796,8 @@ class Site(object):
             content, toc = renderer.render(body)
             page.content_html = content
             page.toc = toc
+            page.has_math = 'class="vp-math ' in content
+            page.has_mermaid = 'class="vp-mermaid"' in content
             html = render.build_page(self, page)
             destination = os.path.join(self.out, *page.out_file.split("/"))
             os.makedirs(os.path.dirname(destination), exist_ok=True)
